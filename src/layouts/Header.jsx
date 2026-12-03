@@ -3,7 +3,7 @@ import { useAuthStore } from "../store/useAuthStore";
 import { LogOut, User, Settings } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { UserProfileModal } from "../components/profile/UserProfileModal";
-import schoolLogo from "../assets/logo-mark.svg";
+import schoolLogo from "../assets/logo-small.webp";
 
 export function Header() {
   const { user, logout } = useAuthStore();
@@ -11,7 +11,7 @@ export function Header() {
   const navigate = useNavigate();
 
   const roleBadges = {
-    school_admin: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+    school_admin: "bg-slate-700 text-slate-100 border-slate-500",
     secretariat: "bg-sky-500/20 text-sky-300 border-sky-500/30",
     supervisor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
     teacher: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
@@ -26,10 +26,10 @@ export function Header() {
   return (
     <>
       <header className="bg-slate-900 text-white shadow-md border-b border-slate-800 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap gap-2 items-center justify-between">
           {/* Brand Logo & Name */}
-          <div className="flex items-center space-x-3 space-x-reverse">
-            <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-md shadow-teal-500/10 border border-slate-700/50">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-white flex items-center justify-center p-1.5 shadow-md shadow-teal-500/10 border border-slate-700/50">
               <img
                 src={schoolLogo}
                 alt="شعار مدرسة أساس"
@@ -37,7 +37,7 @@ export function Header() {
               />
             </div>
             <div>
-              <h1 className="font-bold text-base sm:text-lg leading-none">
+              <h1 className="font-bold text-base sm:text-lg leading-snug">
                 مدارس أساس الوطنية
               </h1>
               <p className="text-xs text-teal-400 mt-0.5">
@@ -47,16 +47,16 @@ export function Header() {
           </div>
 
           {/* Logged in User Details & Actions */}
-          <div className="flex items-center space-x-3 space-x-reverse">
+          <div className="flex items-center gap-2 sm:gap-3">
             {/* Clickable Profile Badge */}
             <button
               onClick={() => setIsProfileModalOpen(true)}
-              className="flex items-center space-x-3 space-x-reverse bg-slate-800 hover:bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-700 transition-all text-right group"
+              className="min-w-0 flex items-center gap-2 sm:gap-3 bg-slate-800 hover:bg-slate-700/80 px-3 py-1.5 rounded-xl border border-slate-700 transition-all text-right group"
               title="تعديل حسابي الشخصي"
             >
-              <User className="w-4 h-4 text-teal-400 group-hover:scale-110 transition-transform" />
+              <User className="w-4 h-4 text-teal-400 shrink-0" />
               <div>
-                <span className="text-xs font-semibold text-slate-200 block">
+                <span className="text-xs font-semibold text-slate-200 block break-words">
                   {user?.first_name
                     ? `${user.first_name} ${user.last_name}`
                     : user?.username}

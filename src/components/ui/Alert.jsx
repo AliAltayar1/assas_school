@@ -1,7 +1,7 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, Info, AlertTriangle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
 
-export function Alert({ type = 'error', title, children, className = '' }) {
+export function Alert({ type = 'error', title, children, message, onClose, className = '' }) {
   const styles = {
     error: {
       bg: 'bg-rose-50 border-rose-200 text-rose-800',
@@ -29,12 +29,17 @@ export function Alert({ type = 'error', title, children, className = '' }) {
   const Icon = config.icon;
 
   return (
-    <div className={`p-4 rounded-xl border flex items-start gap-3 text-right ${config.bg} ${className}`}>
+    <div role={type === 'error' ? 'alert' : 'status'} className={`p-4 rounded-xl border flex items-start gap-3 text-right ${config.bg} ${className}`}>
       <Icon className={`w-5 h-5 flex-shrink-0 mt-0.5 ${config.iconColor}`} />
-      <div className="flex-1 text-xs sm:text-sm">
+      <div className="min-w-0 flex-1 break-words text-xs sm:text-sm">
         {title && <h4 className="font-bold mb-1">{title}</h4>}
-        <div className="leading-relaxed whitespace-pre-line">{children}</div>
+        <div className="leading-relaxed whitespace-pre-line">{children ?? message}</div>
       </div>
+      {onClose && (
+        <button type="button" onClick={onClose} aria-label="إغلاق التنبيه" className="shrink-0 rounded-lg p-2 hover:bg-black/5">
+          <X className="h-4 w-4" />
+        </button>
+      )}
     </div>
   );
 }

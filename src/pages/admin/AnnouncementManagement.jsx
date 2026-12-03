@@ -772,7 +772,7 @@ export function AnnouncementManagement() {
 
       {/* Filter and Search Bar */}
       <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <div className="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div className="flex flex-col xl:flex-row gap-2.5 items-stretch sm:items-center justify-between">
           {/* Search Input */}
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2" />
@@ -794,7 +794,7 @@ export function AnnouncementManagement() {
           </div>
 
           {/* Quick Filter Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Scope Filter */}
             <div className="relative">
               <select
@@ -1072,7 +1072,7 @@ export function AnnouncementManagement() {
                       <td className="p-3.5">
                         {row.is_active ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             <span>نشط</span>
                           </span>
                         ) : (
@@ -1171,7 +1171,7 @@ export function AnnouncementManagement() {
                     <div>
                       {row.is_active ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           <span>نشط</span>
                         </span>
                       ) : (
@@ -1882,7 +1882,7 @@ export function AnnouncementManagement() {
                 </h3>
                 {selectedAnnouncement.is_active ? (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                     <span>نشط حالياً</span>
                   </span>
                 ) : (

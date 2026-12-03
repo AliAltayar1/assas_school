@@ -16,7 +16,7 @@ export function Button({
 
   const variants = {
     primary:
-      'bg-teal-600 hover:bg-teal-700 text-white focus:ring-teal-500 shadow-sm shadow-teal-600/20 active:bg-teal-800',
+      'bg-teal-700 hover:bg-teal-800 text-white focus:ring-teal-500 shadow-sm shadow-teal-600/20 active:bg-teal-900',
     secondary:
       'bg-slate-100 hover:bg-slate-200 text-slate-700 focus:ring-slate-400 active:bg-slate-300',
     danger:

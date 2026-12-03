@@ -179,7 +179,7 @@ export function SearchableSelect({
       } else if (filteredOptions.length === 1) {
         handleSelect(filteredOptions[0]);
       }
-    } else if (e.key === "Escape") {
+    } else if (e.key === "Escape" && isOpen) {
       e.preventDefault();
       setIsOpen(false);
       setInputValue(selectedOption ? (selectedOption.label || selectedOption.name || "") : "");

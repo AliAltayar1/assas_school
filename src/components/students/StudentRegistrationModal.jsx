@@ -248,6 +248,7 @@ export function StudentRegistrationModal({
 
   return (
     <Modal
+      dismissOnBackdrop={!registrationResult?.guardian_account?.temporary_password}
       isOpen={isOpen}
       onClose={isSubmitting ? () => {} : onClose}
       title={registrationResult ? "تم تسجيل الطالب بنجاح" : "تسجيل طالب جديد في المدرسة"}

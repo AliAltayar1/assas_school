@@ -1,5 +1,5 @@
 import React from "react";
-import schoolLogo from "../../assets/logo-mark.svg";
+import schoolLogo from "../../assets/logo-small.webp";
 
 export function AuthCard({ title, subtitle, children }) {
   return (

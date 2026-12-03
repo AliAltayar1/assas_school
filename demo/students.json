@@ -1,0 +1,5 @@
+[
+  { "id": 1, "full_name": "سارة التجريبية", "gender": "female", "gender_display": "أنثى", "is_active": true },
+  { "id": 2, "full_name": "عمر التجريبي", "gender": "male", "gender_display": "ذكر", "is_active": true },
+  { "id": 3, "full_name": "نور التجريبية", "gender": "female", "gender_display": "أنثى", "is_active": false }
+]

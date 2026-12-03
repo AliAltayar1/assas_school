@@ -15,11 +15,13 @@ import {
   getApiSuccessMessage,
   extractPaginatedList,
 } from "../../utils/errorUtils";
+import { DIRECTORY_PAGE_SIZE, useDirectoryPage } from "../../components/students/useDirectoryPage";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Alert } from "../../components/ui/Alert";
 import { Pagination } from "../../components/ui/Pagination";
 import { ConfirmModal } from "../../components/ui/ConfirmModal";
+import { StudentRowActions } from "../../components/students/StudentRowActions";
 import { StudentFormModal } from "../../components/students/StudentFormModal";
 import { StudentRegistrationModal } from "../../components/students/StudentRegistrationModal";
 import { StudentHealthProfileModal } from "../../components/students/StudentHealthProfileModal";
@@ -51,7 +53,6 @@ import {
   Download,
   X,
 } from "lucide-react";
-import { exportStudentsToExcel } from "../../utils/studentExportUtils";
 
 export function StudentManagement() {
   const { user, requesterRole, permissions, hasPermission } = useAuthStore();
@@ -119,13 +120,9 @@ export function StudentManagement() {
   // =========================================================
   // 2. ENROLLMENTS & TRANSFERS STATE
   // =========================================================
-  const [enrollments, setEnrollments] = useState([]);
-  const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
-  const [enrollmentsError, setEnrollmentsError] = useState(null);
   const [enrollmentSearch, setEnrollmentSearch] = useState("");
   const [enrollmentYearFilter, setEnrollmentYearFilter] = useState("");
   const [enrollmentPage, setEnrollmentPage] = useState(1);
-  const [enrollmentTotal, setEnrollmentTotal] = useState(0);
 
   const [isEnrollmentModalOpen, setIsEnrollmentModalOpen] = useState(false);
   const [editingEnrollment, setEditingEnrollment] = useState(null);
@@ -137,12 +134,8 @@ export function StudentManagement() {
   // =========================================================
   // 3. GUARDIAN LINKS STATE
   // =========================================================
-  const [guardianLinks, setGuardianLinks] = useState([]);
-  const [guardiansLoading, setGuardiansLoading] = useState(false);
-  const [guardiansError, setGuardiansError] = useState(null);
   const [guardianSearch, setGuardianSearch] = useState("");
   const [guardianPage, setGuardianPage] = useState(1);
-  const [guardianTotal, setGuardianTotal] = useState(0);
 
   const [isGuardianModalOpen, setIsGuardianModalOpen] = useState(false);
 
@@ -265,7 +258,7 @@ export function StudentManagement() {
         `جاري تجهيز وتجميع البيانات الشاملة لـ ${exportList.length} طالب...`
       );
 
-      await exportStudentsToExcel(exportList, {
+      await api.students.exportStudentsToExcel(exportList, {
         fileName: `بيانات_الطلاب_الشاملة_${new Date().toISOString().split("T")[0]}.xlsx`,
         autoHydrate: true,
         concurrency: 6,
@@ -314,69 +307,18 @@ export function StudentManagement() {
   // =========================================================
   // 2. FETCH ENROLLMENTS
   // =========================================================
-  const fetchEnrollments = useCallback(async () => {
-    setEnrollmentsLoading(true);
-    setEnrollmentsError(null);
-    try {
-      const baseParams = {};
-      if (enrollmentYearFilter) baseParams.academic_year = enrollmentYearFilter;
-
-      let allResults = [];
-      let totalCount = 0;
-
-      try {
-        const res = await api.students.getEnrollments({
-          ...baseParams,
-          page: 1,
-          page_size: 1000,
-        });
-        const paginated = extractPaginatedList(res);
-        allResults = paginated.results || [];
-        totalCount = paginated.count || allResults.length;
-
-        let nextPage = 2;
-        let hasMore = Boolean(paginated.next) && allResults.length < totalCount;
-        while (hasMore && nextPage <= 25) {
-          try {
-            const nextRes = await api.students.getEnrollments({
-              ...baseParams,
-              page: nextPage,
-              page_size: 1000,
-            });
-            const nextPaginated = extractPaginatedList(nextRes);
-            if (Array.isArray(nextPaginated.results) && nextPaginated.results.length > 0) {
-              allResults = [...allResults, ...nextPaginated.results];
-            }
-            if (!nextPaginated.next || allResults.length >= (nextPaginated.count || totalCount)) {
-              hasMore = false;
-            } else {
-              nextPage++;
-            }
-          } catch (_) {
-            hasMore = false;
-          }
-        }
-      } catch (_) {
-        const fallbackRes = await api.students.getEnrollments(baseParams);
-        const fallbackData = extractPaginatedList(fallbackRes);
-        allResults = fallbackData.results || [];
-        totalCount = fallbackData.count || allResults.length;
-      }
-
-      setEnrollments(allResults);
-      setEnrollmentTotal(totalCount);
-    } catch (err) {
-      setEnrollmentsError(parseApiError(err, "تعذر تحميل قائمة تسجيلات الطلاب."));
-    } finally {
-      setEnrollmentsLoading(false);
-    }
-  }, [enrollmentYearFilter]);
-
-  useEffect(() => {
-    if (activeTab === "enrollments") {
-      fetchEnrollments();
-    }
-  }, [fetchEnrollments, activeTab]);
+  const {
+    rows: enrollments, loading: enrollmentsLoading, error: enrollmentsError,
+    total: enrollmentTotal, refresh: fetchEnrollments,
+  } = useDirectoryPage({
+    active: activeTab === "enrollments",
+    fetchPage: api.students.getEnrollments,
+    page: enrollmentPage,
+    setPage: setEnrollmentPage,
+    searching: Boolean(enrollmentSearch.trim()),
+    year: enrollmentYearFilter,
+    errorMessage: "تعذر تحميل قائمة تسجيلات الطلاب.",
+  });
 
   // Client-side filtering for Enrollments & Transfers (instant, robust, supports Arabic normalization)
   const filteredEnrollments = useMemo(() => {
@@ -436,68 +378,25 @@ export function StudentManagement() {
     });
   }, [enrollments, enrollmentSearch]);
 
-  const ENROLLMENT_PAGE_SIZE = 20;
-  const enrollmentTotalPages = Math.ceil(filteredEnrollments.length / ENROLLMENT_PAGE_SIZE) || 1;
-  const paginatedEnrollments = useMemo(() => {
-    const start = (enrollmentPage - 1) * ENROLLMENT_PAGE_SIZE;
-    return filteredEnrollments.slice(start, start + ENROLLMENT_PAGE_SIZE);
-  }, [filteredEnrollments, enrollmentPage]);
+  const enrollmentMatchCount = enrollmentSearch.trim() ? filteredEnrollments.length : enrollmentTotal;
+  const paginatedEnrollments = enrollmentSearch.trim()
+    ? filteredEnrollments.slice((enrollmentPage - 1) * DIRECTORY_PAGE_SIZE, enrollmentPage * DIRECTORY_PAGE_SIZE)
+    : enrollments;
 
   // =========================================================
   // 3. FETCH GUARDIAN LINKS
   // =========================================================
-  const fetchGuardianLinks = useCallback(async () => {
-    setGuardiansLoading(true);
-    setGuardiansError(null);
-    try {
-      let allResults = [];
-      let totalCount = 0;
-
-      try {
-        const res = await api.students.getGuardianLinks({ page: 1, page_size: 1000 });
-        const paginated = extractPaginatedList(res);
-        allResults = paginated.results || [];
-        totalCount = paginated.count || allResults.length;
-
-        let nextPage = 2;
-        let hasMore = Boolean(paginated.next) && allResults.length < totalCount;
-        while (hasMore && nextPage <= 25) {
-          try {
-            const nextRes = await api.students.getGuardianLinks({ page: nextPage, page_size: 1000 });
-            const nextPaginated = extractPaginatedList(nextRes);
-            if (Array.isArray(nextPaginated.results) && nextPaginated.results.length > 0) {
-              allResults = [...allResults, ...nextPaginated.results];
-            }
-            if (!nextPaginated.next || allResults.length >= (nextPaginated.count || totalCount)) {
-              hasMore = false;
-            } else {
-              nextPage++;
-            }
-          } catch (_) {
-            hasMore = false;
-          }
-        }
-      } catch (_) {
-        const fallbackRes = await api.students.getGuardianLinks({ page: 1 });
-        const fallbackData = extractPaginatedList(fallbackRes);
-        allResults = fallbackData.results || [];
-        totalCount = fallbackData.count || allResults.length;
-      }
-
-      setGuardianLinks(allResults);
-      setGuardianTotal(totalCount);
-    } catch (err) {
-      setGuardiansError(parseApiError(err, "تعذر تحميل روابط أولياء الأمور."));
-    } finally {
-      setGuardiansLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeTab === "guardians") {
-      fetchGuardianLinks();
-    }
-  }, [fetchGuardianLinks, activeTab]);
+  const {
+    rows: guardianLinks, loading: guardiansLoading, error: guardiansError,
+    total: guardianTotal, refresh: fetchGuardianLinks,
+  } = useDirectoryPage({
+    active: activeTab === "guardians",
+    fetchPage: api.students.getGuardianLinks,
+    page: guardianPage,
+    setPage: setGuardianPage,
+    searching: Boolean(guardianSearch.trim()),
+    errorMessage: "تعذر تحميل روابط أولياء الأمور.",
+  });
 
   // Client-side filtering for Guardian Links
   const filteredGuardianLinks = useMemo(() => {
@@ -535,12 +434,10 @@ export function StudentManagement() {
     });
   }, [guardianLinks, guardianSearch]);
 
-  const GUARDIAN_PAGE_SIZE = 20;
-  const guardianTotalPages = Math.ceil(filteredGuardianLinks.length / GUARDIAN_PAGE_SIZE) || 1;
-  const paginatedGuardianLinks = useMemo(() => {
-    const start = (guardianPage - 1) * GUARDIAN_PAGE_SIZE;
-    return filteredGuardianLinks.slice(start, start + GUARDIAN_PAGE_SIZE);
-  }, [filteredGuardianLinks, guardianPage]);
+  const guardianMatchCount = guardianSearch.trim() ? filteredGuardianLinks.length : guardianTotal;
+  const paginatedGuardianLinks = guardianSearch.trim()
+    ? filteredGuardianLinks.slice((guardianPage - 1) * DIRECTORY_PAGE_SIZE, guardianPage * DIRECTORY_PAGE_SIZE)
+    : guardianLinks;
 
   // =========================================================
   // STUDENT HANDLERS (Create, Edit, Delete, Deactivate, Activate)
@@ -749,7 +646,7 @@ export function StudentManagement() {
         </div>
 
         {/* Tab Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -894,7 +791,7 @@ export function StudentManagement() {
           {/* Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex flex-wrap items-center gap-2 flex-1">
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-3.5 h-3.5 absolute right-3 top-3 text-slate-400" />
                 <input
                   type="text"
@@ -984,7 +881,7 @@ export function StudentManagement() {
                         <div>
                           <span>{st.full_name || `${st.first_name} ${st.last_name}`}</span>
                           {(st.first_name_en || st.last_name_en) && (
-                            <span className="block text-[10px] font-mono font-normal text-slate-400 dir-ltr text-right">
+                            <span className="block text-[10px] font-mono font-normal text-slate-600 dir-ltr text-right">
                               {[st.first_name_en, st.last_name_en].filter(Boolean).join(" ")}
                             </span>
                           )}
@@ -1009,78 +906,29 @@ export function StudentManagement() {
                       </td>
                       {(canChangeStudent || canDeleteStudent || canViewProfile) && (
                         <td className="py-3 px-4 text-center">
-                          <div className="flex items-center justify-center gap-1.5">
-                            {/* Comprehensive Profile Action */}
-                            {canViewProfile && (
-                              <button
-                                onClick={() => navigate(`${basePath}/students/${st.id}/profile`)}
-                                className="p-1 text-slate-600 hover:text-teal-700 hover:bg-teal-50 rounded transition-colors"
-                                title="الملف الشامل للطالب"
-                              >
-                                <FileText className="w-4 h-4 text-teal-600" />
-                              </button>
-                            )}
-
-                            {/* Health Profile Action */}
-                            {canChangeStudent && (
-                              <button
-                                onClick={() => {
-                                  setSelectedHealthStudent(st);
-                                  setIsHealthModalOpen(true);
-                                }}
-                                className="p-1 text-slate-600 hover:text-rose-600 rounded transition-colors"
-                                title="عرض وتعديل الملف الصحي للطالب"
-                              >
-                                <HeartPulse className="w-4 h-4" />
-                              </button>
-                            )}
-
-                            {/* Edit Student Info */}
-                            {canChangeStudent && (
-                              <button
-                                onClick={() => {
-                                  setEditingStudent(st);
-                                  setIsStudentModalOpen(true);
-                                }}
-                                className="p-1 text-slate-600 hover:text-teal-600 rounded transition-colors"
-                                title="تعديل بيانات الطالب"
-                              >
-                                <Edit2 className="w-4 h-4" />
-                              </button>
-                            )}
-
-                            {canChangeStudent && (
-                              <button
-                                onClick={() => handleToggleStudentActive(st)}
-                                className={`p-1 rounded transition-colors ${
-                                  st.is_active !== false
-                                    ? "text-slate-600 hover:text-amber-600"
-                                    : "text-slate-600 hover:text-emerald-600"
-                                }`}
-                                title={
-                                  st.is_active !== false
-                                    ? "تعطيل حساب الطالب"
-                                    : "تفعيل حساب الطالب"
-                                }
-                              >
-                                {st.is_active !== false ? (
-                                  <PowerOff className="w-4 h-4" />
-                                ) : (
-                                  <CheckCircle className="w-4 h-4" />
-                                )}
-                              </button>
-                            )}
-
-                            {canDeleteStudent && (
-                              <button
-                                onClick={() => handleDeleteStudent(st)}
-                                className="p-1 text-slate-600 hover:text-rose-600 rounded transition-colors"
-                                title="حذف الطالب"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </button>
-                            )}
-                          </div>
+                          <StudentRowActions actions={[
+                            canViewProfile && {
+                              label: "الملف الشامل للطالب", icon: FileText,
+                              run: () => navigate(`${basePath}/students/${st.id}/profile`),
+                            },
+                            canChangeStudent && {
+                              label: "تعديل بيانات الطالب", icon: Edit2,
+                              run: () => { setEditingStudent(st); setIsStudentModalOpen(true); },
+                            },
+                            canChangeStudent && {
+                              label: "الملف الصحي", icon: HeartPulse,
+                              run: () => { setSelectedHealthStudent(st); setIsHealthModalOpen(true); },
+                            },
+                            canChangeStudent && {
+                              label: st.is_active !== false ? "تعطيل حساب الطالب" : "تفعيل حساب الطالب",
+                              icon: st.is_active !== false ? PowerOff : CheckCircle,
+                              run: () => handleToggleStudentActive(st),
+                            },
+                            canDeleteStudent && {
+                              label: "حذف الطالب", icon: Trash2, danger: true,
+                              run: () => handleDeleteStudent(st),
+                            },
+                          ]} />
                         </td>
                       )}
                     </tr>
@@ -1109,7 +957,7 @@ export function StudentManagement() {
           {/* Filters */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <div className="flex flex-wrap items-center gap-2 flex-1">
-              <div className="relative flex-1 min-w-[200px]">
+              <div className="relative flex-1 min-w-0">
                 <Search className="w-3.5 h-3.5 absolute right-3 top-3 text-slate-400" />
                 <input
                   type="text"
@@ -1178,7 +1026,7 @@ export function StudentManagement() {
                     <th className="py-3 px-4">الصف الدراسي</th>
                     <th className="py-3 px-4">الشعبة المقيد بها</th>
                     <th className="py-3 px-4">تاريخ التسجيل</th>
-                    {(canChangeEnrollment || canTransferStudent || canDeleteEnrollment) && (
+                    {(canChangeEnrollment || canTransferStudent || canCorrectPlacement || canDeleteEnrollment) && (
                       <th className="py-3 px-4 text-center">الإجراءات</th>
                     )}
                   </tr>
@@ -1288,10 +1136,9 @@ export function StudentManagement() {
 
           <Pagination
             currentPage={enrollmentPage}
-            totalCount={filteredEnrollments.length}
-            pageSize={ENROLLMENT_PAGE_SIZE}
+            totalCount={enrollmentMatchCount}
+            pageSize={DIRECTORY_PAGE_SIZE}
             onPageChange={(p) => setEnrollmentPage(p)}
-            hasNext={enrollmentPage < enrollmentTotalPages}
             hasPrevious={enrollmentPage > 1}
           />
         </div>
@@ -1304,7 +1151,7 @@ export function StudentManagement() {
         <div className="space-y-4">
           {/* Search */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-            <div className="relative flex-1 min-w-[240px]">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-3.5 h-3.5 absolute right-3 top-3 text-slate-400" />
               <input
                 type="text"
@@ -1403,10 +1250,9 @@ export function StudentManagement() {
 
           <Pagination
             currentPage={guardianPage}
-            totalCount={filteredGuardianLinks.length}
-            pageSize={GUARDIAN_PAGE_SIZE}
+            totalCount={guardianMatchCount}
+            pageSize={DIRECTORY_PAGE_SIZE}
             onPageChange={(p) => setGuardianPage(p)}
-            hasNext={guardianPage < guardianTotalPages}
             hasPrevious={guardianPage > 1}
           />
         </div>

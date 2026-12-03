@@ -1137,7 +1137,7 @@ export function TeacherManagement() {
                           )
                         ) : (
                           <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                             <span className="whitespace-nowrap">
                               نشط حالياً
                             </span>
@@ -1238,7 +1238,7 @@ export function TeacherManagement() {
                         )
                       ) : (
                         <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-semibold inline-flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                           <span>نشط</span>
                         </span>
                       )}

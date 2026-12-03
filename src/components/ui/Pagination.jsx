@@ -65,7 +65,7 @@ export function Pagination({
 
   return (
     <div
-      className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-2xl shadow-sm dir-rtl w-full select-none"
+      className="flex flex-wrap flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white border border-slate-200 rounded-2xl shadow-sm dir-rtl w-full select-none"
       dir="rtl"
     >
       {/* Items Summary */}
@@ -78,7 +78,7 @@ export function Pagination({
       </div>
 
       {/* Pagination Navigation */}
-      <nav className="flex items-center gap-1.5" aria-label="Pagination Navigation">
+      <nav className="flex flex-wrap justify-center items-center gap-1.5" aria-label="التنقل بين الصفحات">
         {/* Previous Button */}
         <button
           type="button"
@@ -113,6 +113,7 @@ export function Pagination({
                 key={`page-${page}`}
                 type="button"
                 onClick={() => !isPageDisabled && onPageChange && onPageChange(page)}
+                aria-current={isCurrent ? 'page' : undefined}
                 disabled={isPageDisabled}
                 className={`min-w-[34px] h-8 text-xs font-black rounded-xl transition-all ${
                   isCurrent

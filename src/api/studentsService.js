@@ -61,8 +61,8 @@ export const studentsService = {
   // ==========================================
   // 2. GUARDIAN LINKS (/students/guardian-links/)
   // ==========================================
-  getGuardianLinks: async (params = {}) => {
-    const res = await axiosInstance.get("/students/guardian-links/", { params });
+  getGuardianLinks: async (params = {}, signal) => {
+    const res = await axiosInstance.get("/students/guardian-links/", { params, signal });
     return res.data;
   },
 
@@ -84,8 +84,8 @@ export const studentsService = {
   // ==========================================
   // 3. ENROLLMENTS & TRANSFERS (/students/enrollments/)
   // ==========================================
-  getEnrollments: async (params = {}) => {
-    const res = await axiosInstance.get("/students/enrollments/", { params });
+  getEnrollments: async (params = {}, signal) => {
+    const res = await axiosInstance.get("/students/enrollments/", { params, signal });
     return res.data;
   },
 

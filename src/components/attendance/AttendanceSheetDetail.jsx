@@ -285,7 +285,7 @@ export function AttendanceSheetDetail({ sheetId, onBack }) {
             <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
               <tr>
                 <th className="py-3.5 px-4">#</th>
-                <th className="py-3.5 px-4">الطالب</th>
+                <th className="sticky right-0 bg-slate-50 py-3.5 px-4">الطالب</th>
                 <th className="py-3.5 px-4">الحالة</th>
                 <th className="py-3.5 px-4">الوصول</th>
                 <th className="py-3.5 px-4">المغادرة</th>
@@ -308,9 +308,9 @@ export function AttendanceSheetDetail({ sheetId, onBack }) {
 
                   return (
                     <tr key={r.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-slate-400">{idx + 1}</td>
-                      <td className="py-3 px-4 font-bold text-slate-800">
-                        {r.student_display}
+                      <td className="py-3 px-4 font-semibold text-slate-600">{idx + 1}</td>
+                      <td className="sticky right-0 bg-white py-3 px-4 font-bold text-slate-800">
+                        <span className="block w-24 break-words sm:w-36">{r.student_display}</span>
                       </td>
                       <td className="py-3 px-4">
                         {isPresent && (
@@ -331,7 +331,7 @@ export function AttendanceSheetDetail({ sheetId, onBack }) {
                           <div className="space-y-0.5">
                             <span className="font-semibold">{formatTimeDisplay(r.arrival_time) || '-'}</span>
                             {r.arrival_method_display && (
-                              <span className="block text-[10px] text-slate-400">
+                              <span className="block text-[10px] text-slate-600">
                                 {r.arrival_method_display}
                               </span>
                             )}
@@ -348,7 +348,7 @@ export function AttendanceSheetDetail({ sheetId, onBack }) {
                                 {formatTimeDisplay(r.departure_time)}
                               </span>
                               {r.departure_method_display && (
-                                <span className="block text-[10px] text-slate-400">
+                                <span className="block text-[10px] text-slate-600">
                                   {r.departure_method_display}
                                 </span>
                               )}
@@ -376,7 +376,7 @@ export function AttendanceSheetDetail({ sheetId, onBack }) {
                               <p className="text-[11px] text-slate-700 font-medium">
                                 {r.absence_reason}
                                 {r.absence_reason_source_display && (
-                                  <span className="text-slate-400 mr-1">({r.absence_reason_source_display})</span>
+                                  <span className="text-slate-600 mr-1">({r.absence_reason_source_display})</span>
                                 )}
                               </p>
                             )}

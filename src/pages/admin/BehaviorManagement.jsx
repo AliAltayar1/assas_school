@@ -1378,7 +1378,7 @@ export function BehaviorManagement() {
                         <td className="py-3.5 px-4 text-center whitespace-nowrap">
                           {row.note_type === "positive" ? (
                             <span className="text-[11px] text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-bold inline-flex items-center gap-1.5 whitespace-nowrap">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                               <span>{row.note_type_display || "إيجابية"}</span>
                             </span>
                           ) : (

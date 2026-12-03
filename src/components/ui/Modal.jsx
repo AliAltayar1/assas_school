@@ -1,41 +1,48 @@
-import React, { useEffect } from 'react';
+import React, { useId, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md' }) {
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = 'unset';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
+export function Modal({ isOpen, onClose, title, children, maxWidth = 'max-w-md', dismissOnBackdrop = true }) {
+  const dialogRef = useRef(null);
+  const pressedBackdrop = useRef(false);
+  const titleId = useId();
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/60 backdrop-blur-sm dir-rtl" dir="rtl">
-      <div className={`bg-white rounded-2xl shadow-2xl border border-slate-200 w-full ${maxWidth} max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200`}>
-        {/* Modal Header */}
-        <div className="bg-slate-900 text-white px-4 sm:px-6 py-3.5 sm:py-4 flex items-center justify-between shrink-0">
-          <h3 className="font-bold text-sm sm:text-base line-clamp-1">{title}</h3>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors"
-            title="إغلاق"
-          >
-            <X className="w-5 h-5" />
+    <dialog
+      ref={dialogRef}
+      dir="rtl"
+      aria-labelledby={titleId}
+      className="school-dialog fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-3 sm:p-4"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onPointerDown={(event) => {
+        pressedBackdrop.current = event.target === event.currentTarget && event.button === 0;
+      }}
+      onPointerCancel={() => { pressedBackdrop.current = false; }}
+      onClick={(event) => {
+        if (dismissOnBackdrop && pressedBackdrop.current && event.target === event.currentTarget) onClose();
+        pressedBackdrop.current = false;
+      }}
+    >
+      <div className={`flex max-h-full min-w-0 w-full ${maxWidth} flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl`}>
+        <div className="flex shrink-0 items-center justify-between gap-3 bg-slate-900 px-4 py-3 text-white sm:px-6">
+          <h3 id={titleId} className="min-w-0 break-words text-sm font-bold leading-relaxed sm:text-base">{title}</h3>
+          <button type="button" onClick={onClose} className="shrink-0 rounded-lg p-2 text-slate-300 hover:text-white" aria-label="إغلاق">
+            <X className="h-5 w-5" />
           </button>
         </div>
-
-        {/* Modal Body */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1">{children}</div>
+        <div className="min-h-0 overflow-auto overscroll-contain p-4 sm:p-6">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }

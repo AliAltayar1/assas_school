@@ -893,7 +893,7 @@ export function HomeworkManagement() {
         label: "تسليم اليوم",
         sub: "اليوم آخر موعد",
         color: "bg-amber-50 text-amber-700 border-amber-200",
-        dot: "bg-amber-500 animate-pulse",
+        dot: "bg-amber-500",
         isToday: true,
       };
     } else if (diffDays === 1) {

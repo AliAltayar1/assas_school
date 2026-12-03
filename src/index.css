@@ -26,3 +26,28 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+.school-dialog[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.school-dialog::backdrop {
+  background: rgb(15 23 42 / 60%);
+}
+
+body:has(.school-dialog[open]) {
+  overflow: hidden;
+}
+
+/* Keep long Arabic labels readable while the table viewport scrolls. */
+:where(main, .school-dialog) th {
+  white-space: nowrap;
+}
+
+
+/* Keep sorting, selection and hover feedback instantaneous inside data grids. */
+:is(main, .school-dialog) table :where(tr, th, td, td *, th *) {
+  transition: none;
+}

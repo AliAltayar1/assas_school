@@ -36,7 +36,6 @@ import {
   ShieldAlert,
   Download,
 } from "lucide-react";
-import { downloadStudentImportTemplate } from "../../utils/studentExportUtils";
 
 /**
  * Formats row validation errors cleanly for end-user display.
@@ -133,7 +132,7 @@ export function StudentImportPage() {
   const handleDownloadTemplate = async () => {
     try {
       setIsDownloadingTemplate(true);
-      await downloadStudentImportTemplate({
+      await studentsService.downloadImportTemplate({
         fileName: "قالب_استيراد_الطلاب_أساس.xlsx",
       });
       toast.success("تم تحميل قالب استيراد الطلاب بنجاح.");

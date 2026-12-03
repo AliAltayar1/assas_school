@@ -18,7 +18,7 @@ export function TempPasswordModal({ isOpen, onClose, temporaryPassword, username
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="كلمة المرور المؤقتة للحساب">
+    <Modal dismissOnBackdrop={false} isOpen={isOpen} onClose={onClose} title="كلمة المرور المؤقتة للحساب">
       <div className="space-y-4 text-right">
         <Alert type="warning" title="تنبيه أمني هام جداً">
           هذه هي كلمة المرور المؤقتة للحساب <strong>@{username}</strong>. يرجى نسخها وتسليمها لصاحب الحساب فوراً. لن تظهر هذه الكلمة مرة أخرى بعد إغلاق هذه النافذة.

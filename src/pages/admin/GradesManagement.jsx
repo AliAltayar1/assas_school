@@ -2424,12 +2424,12 @@ export function GradesManagement() {
               </p>
             </div>
           ) : (
-            <div className="border-2 border-slate-200 rounded-xl overflow-hidden max-h-96 overflow-y-auto shadow-inner">
+            <div className="border-2 border-slate-200 rounded-xl overflow-auto max-h-96 shadow-inner">
               <table className="w-full text-right text-xs">
                 <thead className="bg-slate-900 text-white font-black sticky top-0 z-10">
                   <tr>
                     <th className="p-3 w-12 text-center">#</th>
-                    <th className="p-3">اسم الطالب</th>
+                    <th className="sticky right-0 bg-slate-900 p-3">اسم الطالب</th>
                     <th className="p-3">الرقم الوطني / القيد</th>
                     <th className="p-3 w-48">
                       الدرجة (من {scoreSheetAssessment?.max_score})
@@ -2454,8 +2454,8 @@ export function GradesManagement() {
                         <td className="p-3 text-center text-slate-500 font-black">
                           {index + 1}
                         </td>
-                        <td className="p-3">
-                          <span className="font-black text-slate-900 text-sm block">
+                        <td className="sticky right-0 bg-white p-3">
+                          <span className="block w-24 break-words text-sm font-black text-slate-900 sm:w-36">
                             {rec.student_name}
                           </span>
                         </td>
@@ -2478,7 +2478,8 @@ export function GradesManagement() {
                                   e.target.value,
                                 )
                               }
-                              className={`w-full text-center font-black text-sm px-3 py-1.5 rounded-lg border-2 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 ${
+                              aria-label={`درجة ${rec.student_name}`}
+                              className={`min-w-20 w-full text-center font-black text-sm px-3 py-1.5 rounded-lg border-2 transition-all focus:outline-none focus:ring-2 focus:ring-teal-500 ${
                                 isZero
                                   ? "bg-red-50 border-red-400 text-red-950"
                                   : hasVal
